@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECHOTECH 2026 — Futuro Sustentável, Agricultura Familiar e o MST</title>
+    
+    <!-- CDNs Externas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuração do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        eco: { 300: '#86efac', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 900: '#052e16' },
+                        terra: { 400: '#d97706', 500: '#b45309', 600: '#92400e' },
+                        cyber: { 950: '#020502', 900: '#030703', 800: '#050a05', 700: '#0a120a', 600: '#111d11' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Link para o CSS (Na mesma pasta) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="relative">
+
+    <!-- Barra de Progresso -->
+    <div id="progress-bar" class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-eco-500 via-terra-400 to-eco-300 z-[999]" style="width: 0%"></div>
+
+    <!-- Canvas Matrix -->
+    <canvas id="matrix-rain" class="fixed inset-0 z-0 pointer-events-none opacity-20"></canvas>
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 z-0 opacity-[0.04]" style="background-image: linear-gradient(#22c55e 1px, transparent 1px), linear-gradient(90deg, #22c55e 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header>
+        <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b border-transparent">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <a href="#hero" class="flex items-center gap-3 group" aria-label="ECHOTECH Home">
+                        <div class="relative w-10 h-10 border border-eco-500/40 rounded-lg flex items-center justify-center bg-eco-500/5 group-hover:bg-eco-500/10 transition-colors">
+                            <span class="hud-corner hud-tl border-eco-500/40 group-hover:border-eco-400 -m-px"></span>
+                            <span class="hud-corner hud-br border-eco-500/40 group-hover:border-eco-400 -m-px"></span>
+                            <iconify-icon icon="lucide:sprout" class="text-xl text-eco-400"></iconify-icon>
+                        </div>
+                        <div>
+                            <span class="text-xl font-bold tracking-tighter text-white">ECHO<span class="text-eco-400">TECH</span></span>
+                            <span class="block text-[9px] font-mono tracking-[0.3em] text-eco-500/40 uppercase">Agrinho 2026</span>
+                        </div>
+                    </a>
+
+                    <div class="hidden lg:flex items-center gap-1 bg-cyber-800/60 backdrop-blur-md border border-white/5 rounded-full px-2 py-1">
+                        <a href="#sintese" class="nav-link px-4 py-2 text-xs font-medium text-neutral-400 hover:text-eco-400 rounded-full transition-colors">Síntese</a>
+                        <a href="#mst" class="nav-link px-4 py-2 text-xs font-medium text-neutral-400 hover:text-eco-400 rounded-full transition-colors">MST</a>
+                        <a href="#agricultura" class="nav-link px-4 py-2 text-xs font-medium text-neutral-400 hover:text-eco-400 rounded-full transition-colors">Agricultura</a>
+                        <a href="#futuro" class="nav-link px-4 py-2 text-xs font-medium text-neutral-400 hover:text-eco-400 rounded-full transition-colors">Futuro</a>
+                        <a href="#dados" class="nav-link px-4 py-2 text-xs font-medium text-neutral-400 hover:text-eco-400 rounded-full transition-colors">Dados</a>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <a href="#acao" class="hidden md:flex items-center gap-2 px-5 py-2.5 bg-eco-500 hover:bg-eco-400 text-cyber-900 font-bold text-xs tracking-widest uppercase rounded-lg transition-all shadow-[0_0_15px_rgba(34,197,94,0.2)] hover:shadow-[0_0_30px_rgba(34,197,94,0.4)]">
+                            <iconify-icon icon="lucide:zap"></iconify-icon> Conectar
+                        </a>
+                        <button id="mobile-btn" class="lg:hidden text-neutral-300 hover:text-eco-400 transition-colors" aria-label="Abrir menu">
+                            <iconify-icon icon="lucide:menu" width="24" id="menu-icon"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="mobile-menu" class="hidden lg:hidden bg-cyber-900/95 backdrop-blur-xl border-t border-white/5 pb-4">
+                <div class="px-6 pt-2 space-y-1">
+                    <a href="#sintese" class="mobile-link block px-4 py-3 text-neutral-400 hover:text-eco-400 text-sm rounded-lg">Síntese</a>
+                    <a href="#mst" class="mobile-link block px-4 py-3 text-neutral-400 hover:text-eco-400 text-sm rounded-lg">MST</a>
+                    <a href="#agricultura" class="mobile-link block px-4 py-3 text-neutral-400 hover:text-eco-400 text-sm rounded-lg">Agricultura</a>
+                    <a href="#futuro" class="mobile-link block px-4 py-3 text-neutral-400 hover:text-eco-400 text-sm rounded-lg">Futuro</a>
+                    <a href="#dados" class="mobile-link block px-4 py-3 text-neutral-400 hover:text-eco-400 text-sm rounded-lg">Dados</a>
+                    <a href="#acao" class="block px-4 py-3 mt-2 bg-eco-500 text-cyber-900 font-bold text-center text-sm rounded-lg">Conectar Agora</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ==================== HERO ==================== -->
+        <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+            <div class="absolute inset-0 z-0">
+                <img src="https://picsum.photos/seed/echotech-deep-soil/1920/1080.jpg" class="w-full h-full object-cover opacity-15 mix-blend-luminosity" alt="Campo">
+                <div class="absolute inset-0 bg-gradient-to-t from-cyber-950 via-cyber-950/80 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-cyber-950/50 to-transparent"></div>
+            </div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+                <div class="reveal inline-flex items-center gap-3 px-4 py-2 rounded-full border border-eco-500/20 bg-eco-500/5 mb-8">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-eco-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-eco-500"></span>
+                    </span>
+                    <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-eco-400">Agrinho 2026 • Paraná • Sistema Online</span>
+                </div>
+
+                <h1 class="reveal delay-100 text-6xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-[0.85] mb-8">
+                    <span class="glitch-title text-white" data-text="ECHO">ECHO</span><span class="text-eco-400">TECH</span>
+                </h1>
+
+                <p class="reveal delay-200 text-xl md:text-3xl text-neutral-300 font-light max-w-3xl mx-auto leading-relaxed mb-4">
+                    Onde a <span class="text-eco-400 font-semibold">raiz</span> encontra o <span class="text-terra-400 font-semibold">algoritmo</span>.
+                </p>
+                <p class="reveal delay-300 text-sm md:text-base text-neutral-500 max-w-2xl mx-auto leading-relaxed mb-12">
+                    A síntese entre a luta pela terra, o trabalho familiar e a inovação tecnológica para construir a soberania alimentar do amanhã.
+                </p>
+
+                <div class="reveal delay-400 max-w-xl mx-auto bg-cyber-800/80 border border-neutral-800 rounded-xl overflow-hidden shadow-2xl shadow-eco-500/5 text-left backdrop-blur-md">
+                    <div class="flex items-center gap-2 px-4 py-3 bg-cyber-700/50 border-b border-neutral-800">
+                        <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+                        <span class="ml-2 text-[10px] font-mono text-neutral-600">echotech@parana:~$</span>
+                    </div>
+                    <div class="p-5 font-mono text-sm leading-relaxed">
+                        <p class="text-eco-400 typing-cursor" id="typing-text"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 animate-bounce">
+                <span class="text-[9px] font-mono tracking-widest uppercase text-neutral-700">Scroll</span>
+                <iconify-icon icon="lucide:chevrons-down" class="text-eco-500/40 text-xl"></iconify-icon>
+            </div>
+        </section>
+
+        <!-- ==================== MARQUEE ==================== -->
+        <div class="relative py-4 bg-eco-500/5 border-y border-eco-500/10 overflow-hidden z-10">
+            <div class="flex animate-marquee whitespace-nowrap">
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🌱 AGROECOLOGIA</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">⚒️ REFORMA AGRÁRIA</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🤖 IOT RURAL</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">🌽 SOBERANIA ALIMENTAR</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🌍 DESENVOLVIMENTO SUSTENTÁVEL</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">🤝 ECONOMIA SOLIDÁRIA</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🌱 AGROECOLOGIA</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">⚒️ REFORMA AGRÁRIA</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🤖 IOT RURAL</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">🌽 SOBERANIA ALIMENTAR</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-eco-500/30">🌍 DESENVOLVIMENTO SUSTENTÁVEL</span>
+                <span class="mx-8 text-[10px] font-mono tracking-[0.3em] uppercase text-terra-400/30">🤝 ECONOMIA SOLIDÁRIA</span>
+            </div>
+        </div>
+
+        <!-- ==================== A SÍNTESE ==================== -->
+        <section id="sintese" class="relative py-32 z-10">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="reveal mb-20 max-w-3xl">
+                    <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-eco-500/60 block mb-4">Módulo 01 // A Tese Central</span>
+                    <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">
+                        Três forças, <br><span class="text-eco-400">uma raiz</span> comum.
+                    </h2>
+                    <p class="text-neutral-400 text-lg leading-relaxed">
+                        O futuro sustentável não é apenas uma meta ambiental. Ele depende da democratização da terra e de quem a trabalha. No Brasil, ignorar a Agricultura Familiar e o MST é tentar programar o futuro sem conectar o hardware na tomada.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <article class="reveal md:col-span-2 bg-cyber-800 border border-neutral-800 rounded-2xl p-8 relative overflow-hidden group hover:border-eco-500/20 transition-all duration-500">
+                        <span class="hud-corner hud-tl border-eco-500/20 group-hover:border-eco-400"></span>
+                        <span class="hud-corner hud-br border-eco-500/20 group-hover:border-eco-400"></span>
+                        <div class="flex flex-col sm:flex-row items-start gap-6">
+                            <div class="w-14 h-14 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center flex-shrink-0">
+                                <iconify-icon icon="lucide:alert-triangle" class="text-2xl text-red-400"></iconify-icon>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-semibold text-white mb-3 tracking-tight">O Paradoxo Agrário Brasileiro</h3>
+                                <p class="text-neutral-400 leading-relaxed mb-4">
+                                    O Brasil é uma potência agrícola, mas convive com a fome e a extrema concentração fundiária. O agronegócio monopoliza territórios e subsídios, enquanto milhões de famílias sem terra aguardam por hectares improdutivos. A terra não é só mercadoria; é o hardware base da nação.
+                                </p>
+                                <div class="flex items-center gap-2 text-xs text-red-400 font-mono bg-red-500/5 px-4 py-2 rounded-lg w-fit border border-red-500/10">
+                                    <iconify-icon icon="lucide:alert-circle" class="text-sm"></iconify-icon>
+                                    1% dos proprietários controla quase 50% da terra
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="reveal delay-100 bg-cyber-800 border border-neutral-800 rounded-2xl p-8 relative overflow-hidden hover:border-terra-400/20 transition-all duration-500 group">
+                        <span class="hud-corner hud-bl border-terra-400/20 group-hover:border-terra-400"></span>
+                        <span class="hud-corner hud-tr border-terra-400/20 group-hover:border-terra-400"></span>
+                        <div class="mb-6"><iconify-icon icon="lucide:calculator" class="text-3xl text-terra-400"></iconify-icon></div>
+                        <h3 class="text-xl font-semibold text-white mb-2">O Cálculo do Sistema</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">Se a terra não alimenta a quem nela trabalha, o sistema está quebrado. A lógica do capital financeiro no campo ignora o ciclo da vida e gera passivo ambiental.</p>
+                    </article>
+
+                    <article class="reveal delay-200 md:col-span-2 relative rounded-2xl overflow-hidden border border-neutral-800 group">
+                        <img src="https://picsum.photos/seed/echotech-planting-hands/1200/600.jpg" class="w-full h-80 object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-105" alt="Mãos plantando na terra">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cyber-950 via-cyber-950/70 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8 z-10">
+                            <p class="text-xs font-mono text-eco-400 mb-2 tracking-widest uppercase">Compromisso</p>
+                            <h3 class="text-3xl font-bold text-white tracking-tight">A terra não é mercadoria.</h3>
+                            <p class="text-neutral-300 mt-2 max-w-lg text-sm">É o hardware base de toda a civilização. Cuidar dela com justiça social é o primeiro protocolo de sustentabilidade.</p>
+                        </div>
+                    </article>
+
+                    <article class="reveal delay-300 bg-gradient-to-br from-eco-500/10 to-cyber-800 border border-eco-500/20 rounded-2xl p-8 relative overflow-hidden hover:border-eco-400/30 transition-all duration-500">
+                        <span class="hud-corner hud-tl border-eco-500/20"></span>
+                        <span class="hud-corner hud-br border-eco-500/20"></span>
+                        <div class="mb-6"><iconify-icon icon="lucide:workflow" class="text-3xl text-eco-400"></iconify-icon></div>
+                        <h3 class="text-xl font-semibold text-white mb-2">A Conexão ECHOTECH</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">
+                            <strong class="text-red-400">MST</strong> garante o território. <strong class="text-terra-400">Agricultura Familiar</strong> produz o alimento. <strong class="text-eco-400">Tecnologia</strong> otimiza e distribui. Juntos, são o sistema operacional do futuro.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MST ==================== -->
+        <section id="mst" class="relative py-32 z-10 bg-cyber-800/30 border-y border-neutral-800/50">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                    <div class="lg:col-span-5 reveal">
+                        <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-red-400/60 block mb-4">Módulo 02 // História e Resistência</span>
+                        <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">MST: <br>A <span class="text-red-400">Raiz</span> do Sistema</h2>
+                        <p class="text-neutral-400 leading-relaxed mb-8">O Movimento dos Trabalhadores Rurais Sem Terra não é apenas uma luta social; é um protocolo de correção de falhas na distribuição de recursos. Nascido no Paraná em 1984, é o maior movimento agrário da América Latina.</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-5">
+                                <p class="text-3xl font-bold text-red-400 font-mono">450K</p>
+                                <p class="text-xs text-neutral-500 mt-1 font-mono">Famílias Assentadas</p>
+                            </div>
+                            <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-5">
+                                <p class="text-3xl font-bold text-eco-400 font-mono">100%</p>
+                                <p class="text-xs text-neutral-500 mt-1 font-mono">Produção Orgânica MST</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 reveal delay-200">
+                        <div class="relative pl-8 border-l-2 border-neutral-800 space-y-12">
+                            <div class="absolute top-0 left-0 w-[2px] h-full bg-gradient-to-b from-red-500/0 via-red-500/40 to-red-500/0 animate-pulse"></div>
+                            <article class="relative group">
+                                <div class="absolute -left-[41px] top-1 w-4 h-4 rounded-full bg-cyber-800 border-2 border-red-500 group-hover:bg-red-500 transition-colors"></div>
+                                <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-6 group-hover:border-red-500/30 transition-colors">
+                                    <span class="text-[10px] font-mono text-red-400 tracking-widest">1984 // CASCAVEL - PR</span>
+                                    <h4 class="text-xl font-semibold text-white mt-2 mb-2">Compilação Inicial</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Fundação do MST. O código da resistência começa a ser escrito na terra paranaense.</p>
+                                </div>
+                            </article>
+                            <article class="relative group">
+                                <div class="absolute -left-[41px] top-1 w-4 h-4 rounded-full bg-cyber-800 border-2 border-terra-400 group-hover:bg-terra-400 transition-colors"></div>
+                                <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-6 group-hover:border-terra-400/30 transition-colors">
+                                    <span class="text-[10px] font-mono text-terra-400 tracking-widest">1990s // EXPANSÃO</span>
+                                    <h4 class="text-xl font-semibold text-white mt-2 mb-2">Instalação de Nós</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Milhares de famílias conquistam assentamentos. Criação de cooperativas, provando a viabilidade da reforma agrária.</p>
+                                </div>
+                            </article>
+                            <article class="relative group">
+                                <div class="absolute -left-[41px] top-1 w-4 h-4 rounded-full bg-cyber-800 border-2 border-eco-500 group-hover:bg-eco-500 transition-colors"></div>
+                                <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-6 group-hover:border-eco-500/30 transition-colors">
+                                    <span class="text-[10px] font-mono text-eco-400 tracking-widest">2000s // AGROECOLOGIA</span>
+                                    <h4 class="text-xl font-semibold text-white mt-2 mb-2">Atualização Sustentável</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Transição para produção 100% orgânica. Implementação de escolas itinerantes e modelo agrário sem venenos.</p>
+                                </div>
+                            </article>
+                            <article class="relative group">
+                                <div class="absolute -left-[41px] top-1 w-4 h-4 rounded-full bg-cyber-800 border-2 border-blue-400 group-hover:bg-blue-400 transition-colors"></div>
+                                <div class="bg-cyber-700 border border-neutral-800 rounded-xl p-6 group-hover:border-blue-400/30 transition-colors">
+                                    <span class="text-[10px] font-mono text-blue-400 tracking-widest">2026 // ECHOTECH</span>
+                                    <h4 class="text-xl font-semibold text-white mt-2 mb-2">Interface Digital</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Integração com IoT, drones e e-commerce direto. A resistência ganha novo hardware, mas a raiz é a mesma.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== AGRICULTURA FAMILIAR ==================== -->
+        <section id="agricultura" class="relative py-32 z-10">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="reveal text-center max-w-3xl mx-auto mb-20">
+                    <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-terra-400/60 block mb-4">Módulo 03 // O Processamento</span>
+                    <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">Agricultura <br><span class="text-terra-400">Familiar</span></h2>
+                    <p class="text-neutral-400 text-lg leading-relaxed">O motor econômico que alimenta o país. Com 38% do PIB agrícola e 70% dos alimentos na mesa dos brasileiros, a agricultura familiar é a prova de que outro modelo produtivo é realidade.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <article class="reveal group relative bg-cyber-800 border border-neutral-800 rounded-2xl p-8 hover:border-terra-400/30 transition-all duration-500">
+                        <span class="hud-corner hud-tr border-terra-400/20 group-hover:border-terra-400 m-px"></span>
+                        <div class="w-14 h-14 rounded-2xl bg-terra-400/10 border border-terra-400/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <iconify-icon icon="lucide:satellite" class="text-2xl text-terra-400"></iconify-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Mapeamento Inteligente</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">Uso de satélites e imagens de drone para mapear a saúde do solo e divisão justa de terras produtivas.</p>
+                    </article>
+
+                    <article class="reveal delay-100 group relative bg-cyber-800 border border-neutral-800 rounded-2xl p-8 hover:border-eco-400/30 transition-all duration-500">
+                        <span class="hud-corner hud-tr border-eco-400/20 group-hover:border-eco-400 m-px"></span>
+                        <div class="w-14 h-14 rounded-2xl bg-eco-500/10 border border-eco-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <iconify-icon icon="lucide:wifi" class="text-2xl text-eco-400"></iconify-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">IoT no Campo</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">Sensores de umidade e temperatura conectados ao celular do agricultor, reduzindo o desperdício de água.</p>
+                    </article>
+
+                    <article class="reveal delay-200 group relative bg-cyber-800 border border-neutral-800 rounded-2xl p-8 hover:border-blue-400/30 transition-all duration-500">
+                        <span class="hud-corner hud-tr border-blue-400/20 group-hover:border-blue-400 m-px"></span>
+                        <div class="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <iconify-icon icon="lucide:store" class="text-2xl text-blue-400"></iconify-icon>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">E-commerce Direto</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">Plataformas digitais eliminam atravessadores. O alimento vai do assentamento para a mesa com justa remuneração.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== FUTURO SUSTENTÁVEL ==================== -->
+        <section id="futuro" class="relative py-32 z-10 bg-cyber-800/30 border-y border-neutral-800/50 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div class="reveal relative">
+                        <div class="relative rounded-2xl overflow-hidden border border-neutral-800 shadow-2xl shadow-eco-500/5 scan-line">
+                            <img src="https://picsum.photos/seed/echotech-green-future/800/900.jpg" class="w-full h-[500px] object-cover" alt="Futuro sustentável">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cyber-950 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-8 z-20 grid grid-cols-2 gap-6">
+                                <div class="bg-cyber-950/70 backdrop-blur-md border border-white/10 rounded-xl p-4">
+                                    <p class="text-3xl font-bold text-eco-400 font-mono">0%</p>
+                                    <p class="text-[10px] text-neutral-400 mt-1 font-mono tracking-wider">DESPERDÍCIO HÍDRICO</p>
+                                </div>
+                                <div class="bg-cyber-950/70 backdrop-blur-md border border-white/10 rounded-xl p-4">
+                                    <p class="text-3xl font-bold text-terra-400 font-mono">100%</p>
+                                    <p class="text-[10px] text-neutral-400 mt-1 font-mono tracking-wider">ENERGIA RENOVÁVEL</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -top-4 -left-4 bg-cyber-800 border border-eco-500/30 rounded-xl p-4 shadow-xl animate-bounce">
+                            <iconify-icon icon="lucide:recycle" class="text-2xl text-eco-400"></iconify-icon>
+                        </div>
+                    </div>
+
+                    <div class="reveal delay-200">
+                        <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-eco-400/60 block mb-4">Módulo 04 // A Saída</span>
+                        <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">Futuro <br><span class="text-eco-400">Sustentável</span></h2>
+                        <p class="text-neutral-400 leading-relaxed mb-8">Sustentabilidade não é retórica, é engenharia de sistemas. É o closed-loop onde o resíduo de um processo é o insumo do outro.</p>
+
+                        <!-- Tabs -->
+                        <div class="flex gap-2 mb-6 border-b border-neutral-800 pb-2">
+                            <button onclick="openTab('tab-energia')" class="tab-btn active px-4 py-2 text-xs font-mono tracking-wider uppercase border border-transparent rounded-lg transition-all" id="btn-energia">Energia</button>
+                            <button onclick="openTab('tab-solo')" class="tab-btn px-4 py-2 text-xs font-mono tracking-wider uppercase text-neutral-500 border border-transparent rounded-lg transition-all" id="btn-solo">Solo</button>
+                            <button onclick="openTab('tab-agua')" class="tab-btn px-4 py-2 text-xs font-mono tracking-wider uppercase text-neutral-500 border border-transparent rounded-lg transition-all" id="btn-agua">Água</button>
+                        </div>
+
+                        <div id="tab-energia" class="tab-content active bg-cyber-700 border border-neutral-800 rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <iconify-icon icon="lucide:sun" class="text-3xl text-eco-400 mt-1"></iconify-icon>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-white mb-2">Autonomia Energética</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Biodigestores transformam dejetos em biogás. Painéis solares em armazéns cooperativos alimentam a rede local.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-solo" class="tab-content bg-cyber-700 border border-neutral-800 rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <iconify-icon icon="lucide:layers" class="text-3xl text-terra-400 mt-1"></iconify-icon>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-white mb-2">Regeneração do Solo</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Rotação de culturas e plantio direto devolvem vida ao solo morto pelo agrotóxico. A terra volta a reter carbono.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tab-agua" class="tab-content bg-cyber-700 border border-neutral-800 rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <iconify-icon icon="lucide:droplets" class="text-3xl text-blue-400 mt-1"></iconify-icon>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-white mb-2">Ciclo Hídrico Inteligente</h4>
+                                    <p class="text-neutral-400 text-sm leading-relaxed">Sensores IoT garantem irrigação de precisão. Nascentes são recuperadas dentro dos assentamentos.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DADOS ==================== -->
+        <section id="dados" class="relative py-32 z-10">
+            <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                <div class="reveal text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-blue-400/60 block mb-4">Módulo 05 // Telemetria</span>
+                    <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">Painel de <span class="text-blue-400">Dados</span></h2>
+                    <p class="text-neutral-400 text-lg leading-relaxed">A realidade quantificada. O impacto da reforma agrária e da agricultura familiar em números.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <article class="reveal bg-cyber-800 border border-neutral-800 rounded-2xl p-6 relative group hover:border-eco-500/20 transition-all">
+                        <span class="hud-corner hud-tl border-eco-500/20 group-hover:border-eco-400 m-px"></span>
+                        <p class="text-[10px] font-mono tracking-widest text-neutral-600 mb-6 uppercase">Alimentos na Mesa</p>
+                        <p class="text-5xl font-bold text-eco-400 font-mono counter" data-target="70">0<span class="text-2xl">%</span></p>
+                        <p class="text-xs text-neutral-500 mt-2">Produzidos pela Agricultura Familiar</p>
+                    </article>
+                    <article class="reveal delay-100 bg-cyber-800 border border-neutral-800 rounded-2xl p-6 relative group hover:border-terra-400/20 transition-all">
+                        <span class="hud-corner hud-tl border-terra-400/20 group-hover:border-terra-400 m-px"></span>
+                        <p class="text-[10px] font-mono tracking-widest text-neutral-600 mb-6 uppercase">PIB Agropecuário</p>
+                        <p class="text-5xl font-bold text-terra-400 font-mono counter" data-target="38">0<span class="text-2xl">%</span></p>
+                        <p class="text-xs text-neutral-500 mt-2">Vindo da Agricultura Familiar</p>
+                    </article>
+                    <article class="reveal delay-200 bg-cyber-800 border border-neutral-800 rounded-2xl p-6 relative group hover:border-blue-400/20 transition-all">
+                        <span class="hud-corner hud-tl border-blue-400/20 group-hover:border-blue-400 m-px"></span>
+                        <p class="text-[10px] font-mono tracking-widest text-neutral-600 mb-6 uppercase">Emprego no Campo</p>
+                        <p class="text-5xl font-bold text-blue-400 font-mono counter" data-target="67">0<span class="text-2xl">%</span></p>
+                        <p class="text-xs text-neutral-500 mt-2">Gerado por estabelecimentos familiares</p>
+                    </article>
+                    <article class="reveal delay-300 bg-cyber-800 border border-neutral-800 rounded-2xl p-6 relative group hover:border-red-400/20 transition-all">
+                        <span class="hud-corner hud-tl border-red-400/20 group-hover:border-red-400 m-px"></span>
+                        <p class="text-[10px] font-mono tracking-widest text-neutral-600 mb-6 uppercase">Escolas no Campo</p>
+                        <p class="text-5xl font-bold text-red-400 font-mono counter" data-target="1500">0<span class="text-2xl">+</span></p>
+                        <p class="text-xs text-neutral-500 mt-2">Construídas pelo MST</p>
+                    </article>
+                </div>
+
+                <div class="reveal bg-cyber-800 border border-neutral-800 rounded-2xl p-8 lg:p-12 relative overflow-hidden">
+                    <span class="hud-corner hud-tl border-eco-500/20"></span>
+                    <span class="hud-corner hud-tr border-eco-500/20"></span>
+                    <span class="hud-corner hud-bl border-eco-500/20"></span>
+                    <span class="hud-corner hud-br border-eco-500/20"></span>
+                    <h3 class="text-xl font-semibold text-white mb-8 flex items-center gap-3">
+                        <iconify-icon icon="lucide:bar-chart-3" class="text-eco-400"></iconify-icon> Rendimento por Hectare: Impacto Social
+                    </h3>
+                    <div class="space-y-8">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm font-medium text-neutral-400">Agropecuária Convencional</span>
+                                <span class="text-sm font-mono text-neutral-500">1x emprego/hectare</span>
+                            </div>
+                            <div class="w-full bg-cyber-700 rounded-full h-3 border border-neutral-800">
+                                <div class="bar-fill h-full bg-red-500/50 rounded-full" data-width="15%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm font-medium text-neutral-400">Agricultura Familiar Tradicional</span>
+                                <span class="text-sm font-mono text-terra-400">3x empregos/hectare</span>
+                            </div>
+                            <div class="w-full bg-cyber-700 rounded-full h-3 border border-neutral-800">
+                                <div class="bar-fill h-full bg-terra-400 rounded-full" data-width="45%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-sm font-medium text-neutral-400">Assentamentos MST (Agroecologia + Tech)</span>
+                                <span class="text-sm font-mono text-eco-400 font-bold">5x empregos/hectare</span>
+                            </div>
+                            <div class="w-full bg-cyber-700 rounded-full h-3 border border-800">
+                                <div class="bar-fill h-full bg-eco-500 rounded-full shadow-[0_0_15px_rgba(34,197,94,0.4)]" data-width="75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-neutral-700 mt-8 font-mono border-t border-neutral-800 pt-4">*Dados compilados de INCRA, FAO e DATALUTA para fins educacionais do Agrinho 2026.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== AÇÃO ==================== -->
+        <section id="acao" class="relative py-32 z-10 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-eco-500/5 via-transparent to-transparent z-0"></div>
+            <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+                <div class="reveal">
+                    <span class="text-[10px] font-mono tracking-[0.2em] uppercase text-eco-500/60 block mb-4">Execute // Agora</span>
+                    <h2 class="text-4xl md:text-6xl font-bold tracking-tighter leading-[0.9] text-white mb-6">O futuro pede <span class="text-eco-400">compiladores</span>.</h2>
+                    <p class="text-neutral-400 text-lg leading-relaxed max-w-2xl mx-auto mb-10">Não basta observar o código. É necessário executá-lo. Consumir consciente e investir em tecnologia assistiva são os comandos para compilar o amanhã.</p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                        <button onclick="showToast('🌾 Conexão estabelecida! Busque feiras locais e cooperativas na sua cidade.')" class="group inline-flex items-center gap-3 px-8 py-4 bg-eco-500 hover:bg-eco-400 text-cyber-900 font-bold text-sm tracking-wider uppercase rounded-xl transition-all shadow-[0_0_20px_rgba(34,197,94,0.2)] hover:shadow-[0_0_30px_rgba(34,197,94,0.4)]">
+                            <iconify-icon icon="lucide:terminal" class="text-lg"></iconify-icon> Apoiar Agricultura Local
+                        </button>
+                        <button onclick="showToast('📤 Dados compartilhados! A informação é a semente da revolução.')" class="group inline-flex items-center gap-3 px-8 py-4 border border-neutral-700 hover:border-eco-500/50 text-neutral-300 hover:text-eco-400 font-semibold text-sm tracking-wider uppercase rounded-xl transition-all backdrop-blur-md">
+                            <iconify-icon icon="lucide:share-2" class="text-lg"></iconify-icon> Compartilhar Dados
+                        </button>
+                    </div>
+
+                    <div class="bg-cyber-800/50 border border-eco-500/20 rounded-2xl p-8 md:p-12 backdrop-blur-md relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,197,94,0.05)_0,transparent_70%)]"></div>
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-mono tracking-widest uppercase text-eco-400/60 mb-2">Contador de Ação</p>
+                            <p class="text-6xl md:text-7xl font-bold text-eco-400 font-mono mb-4 counter" data-target="1247">0</p>
+                            <p class="text-neutral-400 mb-6">Pessoas já se conectaram ao sistema ECHOTECH</p>
+                            <div class="flex justify-center -space-x-3">
+                                <div class="w-10 h-10 rounded-full border-2 border-cyber-800 bg-eco-500/20 flex items-center justify-center"><iconify-icon icon="lucide:user" class="text-eco-400 text-sm"></iconify-icon></div>
+                                <div class="w-10 h-10 rounded-full border-2 border-cyber-800 bg-terra-400/20 flex items-center justify-center"><iconify-icon icon="lucide:user" class="text-terra-400 text-sm"></iconify-icon></div>
+                                <div class="w-10 h-10 rounded-full border-2 border-cyber-800 bg-blue-400/20 flex items-center justify-center"><iconify-icon icon="lucide:user" class="text-blue-400 text-sm"></iconify-icon></div>
+                                <div class="w-10 h-10 rounded-full border-2 border-cyber-800 bg-neutral-800 flex items-center justify-center text-xs font-mono text-neutral-400">+1K</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-neutral-800/50 bg-cyber-800/20 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 border border-eco-500/50 rounded-lg flex items-center justify-center bg-eco-500/5">
+                            <iconify-icon icon="lucide:sprout" class="text-xl text-eco-400"></iconify-icon>
+                        </div>
+                        <div>
+                            <span class="text-xl font-bold tracking-tighter text-white">ECHO<span class="text-eco-400">TECH</span></span>
+                            <span class="block text-[9px] font-mono tracking-widest text-eco-500/60 uppercase">Agrinho 2026</span>
+                        </div>
+                    </div>
+                    <p class="text-neutral-500 text-sm leading-relaxed max-w-sm mb-4">Projeto desenvolvido para o Concurso Agrinho 2026 no Estado do Paraná. Integrando Educação Digital, tecnologia e consciência social.</p>
+                    <div class="flex items-center gap-2 text-xs text-neutral-700 font-mono bg-cyber-700 px-3 py-2 rounded-lg w-fit">
+                        <span class="w-2 h-2 rounded-full bg-eco-500 animate-pulse"></span> Sistema Operacional: HTML + CSS + JS
+                    </div>
+                </div>
+                <div>
+                    <h5 class="text-xs font-mono tracking-[0.2em] uppercase text-neutral-600 mb-4">Navegação Rápida</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#sintese" class="text-sm text-neutral-400 hover:text-eco-400 transition-colors">A Síntese</a></li>
+                        <li><a href="#mst" class="text-sm text-neutral-400 hover:text-eco-400 transition-colors">MST: A Raiz</a></li>
+                        <li><a href="#agricultura" class="text-sm text-neutral-400 hover:text-eco-400 transition-colors">Agricultura: O Motor</a></li>
+                        <li><a href="#futuro" class="text-sm text-neutral-400 hover:text-eco-400 transition-colors">Futuro: O Output</a></li>
+                        <li><a href="#dados" class="text-sm text-neutral-400 hover:text-eco-400 transition-colors">Painel de Dados</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-xs font-mono tracking-[0.2em] uppercase text-neutral-600 mb-4">Contexto</h5>
+                    <ul class="space-y-3">
+                        <li class="text-sm text-neutral-500">Agrinho 2026</li>
+                        <li class="text-sm text-neutral-500">Educação Digital - 1º Ano EM</li>
+                        <li class="text-sm text-neutral-500">Paraná, Brasil</li>
+                    </ul>
+                    <div class="mt-4 pt-4 border-t border-neutral-800">
+                        <p class="text-[10px] text-neutral-700 font-mono leading-relaxed">Tema: Futuro Sustentável, Agricultura Familiar e o MST</p>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-neutral-800/50 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-neutral-700">© 2025 ECHOTECH. Todos os direitos reservados.</p>
+                <div class="flex items-center gap-1 text-xs text-neutral-700">
+                    Feito com <iconify-icon icon="lucide:heart" class="text-red-400 mx-1"></iconify-icon> e <iconify-icon icon="lucide:sprout" class="text-eco-500 mx-1"></iconify-icon> no Paraná
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[9999] bg-cyber-700 border border-eco-500/30 rounded-xl px-6 py-4 shadow-2xl shadow-eco-500/10 backdrop-blur-md transition-all duration-400 translate-y-20 opacity-0 pointer-events-none">
+        <p class="text-sm text-white font-mono flex items-center gap-2">
+            <iconify-icon icon="lucide:check-circle" class="text-eco-400"></iconify-icon>
+            <span id="toast-msg"></span>
+        </p>
+    </div>
+
+    <!-- Link para o JS (Na mesma pasta) -->
+    <script src="script.js"></script>
+</body>
+</html>
